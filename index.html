@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Notion Habit Tracker ⚡</title>
+  <meta name="description" content="A powerful, elegant, Notion-inspired Habit Tracker mobile web application with multi-view database, streak formulas, heatmaps, and analytics.">
+  
+  <!-- Mobile & PWA Meta Tags -->
+  <meta name="theme-color" content="#191919">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Habits">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Cover Banner -->
+    <div class="cover-container">
+      <img src="cover.jpg" alt="Notion Cover Banner" class="cover-image" onerror="this.style.display='none'">
+    </div>
+
+    <!-- Header Section -->
+    <div class="header-section">
+      <div class="icon-wrapper">
+        <span class="page-emoji" id="page-emoji">🎯</span>
+      </div>
+      
+      <div class="title-row">
+        <input type="text" class="page-title-input" id="page-title-input" value="Habit Tracker ⚡">
+        
+        <div class="header-controls">
+          <button class="btn" id="pwa-install-btn" style="display: none; background: var(--accent-emerald); color: white; border: none; font-weight: 600;">
+            📲 Install App
+          </button>
+          <button class="btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme">
+            🌙 / ☀️ Theme
+          </button>
+          <button class="btn" id="export-data-btn">
+            💾 Export JSON
+          </button>
+          <button class="btn btn-primary" onclick="document.getElementById('add-habit-modal').classList.add('active')">
+            + New Habit
+          </button>
+        </div>
+      </div>
+
+      <div class="page-description">
+        <span>Daily habit consistency engine & Notion-style database tracking.</span>
+        <span class="badge badge-success">● Mobile PWA Ready</span>
+        <span class="badge badge-fire">🔥 Active Streaks</span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs Bar -->
+    <div class="nav-tabs-bar">
+      <div class="tabs-group">
+        <button class="tab-btn active" data-view="focus">
+          <span>📋 Today Focus</span>
+          <span class="tab-badge" id="focus-count-badge">0/0</span>
+        </button>
+        <button class="tab-btn" data-view="table">
+          <span>📊 Notion Table View</span>
+        </button>
+        <button class="tab-btn" data-view="calendar">
+          <span>📅 Calendar View</span>
+        </button>
+        <button class="tab-btn" data-view="analytics">
+          <span>📈 Analytics & Insights</span>
+        </button>
+        <button class="tab-btn" data-view="settings">
+          <span>⚙️ Manage Habits</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toolbar & Filters -->
+    <div class="toolbar-container">
+      <div class="search-filter-group">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="habit-search-input" placeholder="Search habits or categories...">
+        </div>
+        <select class="select-dropdown" id="category-filter-select">
+          <option value="all">All Categories</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Main Views Container -->
+    <div class="view-content">
+
+      <!-- 1. TODAY FOCUS VIEW -->
+      <div class="view-panel active" id="view-focus">
+        <div class="focus-grid">
+          
+          <!-- Left Main List -->
+          <div>
+            <div class="date-hero-card">
+              <div class="date-info">
+                <h2 id="hero-date-heading">Today</h2>
+                <p id="hero-date-sub">Loading your habits progress...</p>
+              </div>
+              <div class="progress-ring-container">
+                <svg width="80" height="80">
+                  <circle class="progress-ring-circle-bg" cx="40" cy="40" r="35" stroke-width="7" fill="transparent" />
+                  <circle class="progress-ring-circle" id="progress-ring-circle" cx="40" cy="40" r="35" stroke-width="7" fill="transparent" />
+                </svg>
+                <div class="progress-ring-text" id="progress-ring-text">0%</div>
+              </div>
+            </div>
+
+            <div class="checklist-section-title">
+              <span>Today's Action Items</span>
+              <span style="font-size: 13px; font-weight: 400; color: var(--text-tertiary);">Click card to check off</span>
+            </div>
+
+            <div class="habit-cards-list" id="focus-habit-list">
+              <!-- Habit Cards JS Rendered -->
+            </div>
+          </div>
+
+          <!-- Right Sidebar Widgets -->
+          <div class="sidebar-panel">
+            <div class="widget-card">
+              <div class="widget-title">
+                <span>🔥 Streak Leaderboard</span>
+              </div>
+              <div class="streak-leaderboard" id="sidebar-leaderboard">
+                <!-- JS Rendered -->
+              </div>
+            </div>
+
+            <div class="widget-card">
+              <div class="widget-title">
+                <span>💡 Daily Inspiration</span>
+              </div>
+              <div class="quote-box">
+                "We are what we repeatedly do. Excellence, then, is not an act, but a habit."
+                <div style="font-weight: 600; font-style: normal; font-size: 12px; margin-top: 6px; color: var(--text-primary);">— Aristotle</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 2. NOTION TABLE DATABASE VIEW -->
+      <div class="view-panel" id="view-table">
+        <div class="table-wrapper">
+          <table class="notion-table">
+            <thead>
+              <tr>
+                <th>Habit Name</th>
+                <th>Category</th>
+                <th id="table-header-days" colspan="7" style="padding: 0;">
+                  <!-- Past 7 Days Headers JS Rendered -->
+                </th>
+                <th>Weekly Completion</th>
+                <th>Current Streak</th>
+              </tr>
+            </thead>
+            <tbody id="notion-table-body">
+              <!-- Table Rows JS Rendered -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. CALENDAR VIEW -->
+      <div class="view-panel" id="view-calendar">
+        <div class="calendar-header-nav">
+          <button class="btn btn-sm" id="cal-prev-month">◄ Previous</button>
+          <div class="calendar-month-title" id="calendar-month-title">Month Year</div>
+          <button class="btn btn-sm" id="cal-next-month">Next ►</button>
+        </div>
+        <div class="calendar-grid" id="calendar-grid">
+          <!-- Calendar Days JS Rendered -->
+        </div>
+      </div>
+
+      <!-- 4. ANALYTICS & INSIGHTS VIEW -->
+      <div class="view-panel" id="view-analytics">
+        <div class="analytics-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Habit Check-ins</div>
+            <div class="stat-value" id="stat-total-completions">0</div>
+            <div style="font-size: 12px; color: var(--text-tertiary);">Across all logged history</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Best Active Streak</div>
+            <div class="stat-value" style="color: var(--accent-amber);" id="stat-best-streak">🔥 0</div>
+            <div style="font-size: 12px; color: var(--text-tertiary);">Consecutive active days</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Top Performing Habit</div>
+            <div class="stat-value" style="font-size: 18px;" id="stat-top-habit">-</div>
+            <div style="font-size: 12px; color: var(--text-tertiary);">Highest consistency rate</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">System Status</div>
+            <div class="stat-value" style="color: var(--accent-emerald); font-size: 20px;">100% Operational</div>
+            <div style="font-size: 12px; color: var(--text-tertiary);">Notion engine synced</div>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <div class="chart-card">
+            <div class="widget-title">
+              <span>📊 Weekly Completion Percentage Trend</span>
+            </div>
+            <svg class="svg-chart" id="weekly-chart-svg">
+              <!-- SVG Bar Chart JS Rendered -->
+            </svg>
+          </div>
+
+          <div class="chart-card">
+            <div class="widget-title">
+              <span>🎯 Focus Categories</span>
+            </div>
+            <div style="padding-top: 12px; display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:4px;">
+                  <span>Health & Fitness</span>
+                  <span>100%</span>
+                </div>
+                <div class="progress-bar-inline" style="width: 100%;"><div class="progress-bar-fill" style="width: 100%;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:4px;">
+                  <span>Learning & Work</span>
+                  <span>85%</span>
+                </div>
+                <div class="progress-bar-inline" style="width: 100%;"><div class="progress-bar-fill" style="width: 85%; background: var(--accent-blue);"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:4px;">
+                  <span>Mindset & Wellness</span>
+                  <span>75%</span>
+                </div>
+                <div class="progress-bar-inline" style="width: 100%;"><div class="progress-bar-fill" style="width: 75%; background: var(--accent-purple);"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. MANAGE HABITS SETTINGS -->
+      <div class="view-panel" id="view-settings">
+        <div style="max-width: 700px;">
+          <div class="widget-title" style="margin-bottom: 20px;">
+            <span>📌 Configured Habits</span>
+          </div>
+          <div id="settings-habit-manager">
+            <!-- JS Rendered -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Add Habit Modal -->
+  <div class="modal-overlay" id="add-habit-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>✨ Add New Habit</h3>
+        <button class="btn btn-sm btn-icon" onclick="closeModal('add-habit-modal')">✕</button>
+      </div>
+      <form id="add-habit-form">
+        <div class="form-group">
+          <label class="form-label">Habit Title</label>
+          <input type="text" class="form-control" id="habit-title-input" placeholder="e.g. Morning Jog, Read 15 mins" required>
+        </div>
+
+        <div class="form-group" style="display: grid; grid-template-columns: 80px 1fr; gap: 12px;">
+          <div>
+            <label class="form-label">Emoji</label>
+            <input type="text" class="form-control" id="habit-emoji-input" value="📌" style="text-align: center; font-size: 18px;">
+          </div>
+          <div>
+            <label class="form-label">Category Tag</label>
+            <input type="text" class="form-control" id="habit-category-input" placeholder="Health, Work, Mindset">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Target Days per Week (1-7)</label>
+          <input type="number" class="form-control" id="habit-frequency-input" min="1" max="7" value="7">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('add-habit-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Habit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Day Detail Modal -->
+  <div class="modal-overlay" id="day-detail-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-day-title">Date</h3>
+        <button class="btn btn-sm btn-icon" onclick="closeModal('day-detail-modal')">✕</button>
+      </div>
+      <div id="modal-day-habit-list">
+        <!-- JS Rendered -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="closeModal('day-detail-modal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+  <script>
+    // Service Worker Registration for PWA Mobile App Support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').then((reg) => {
+          console.log('ServiceWorker registered with scope: ', reg.scope);
+        }).catch((err) => {
+          console.error('ServiceWorker registration failed: ', err);
+        });
+      });
+    }
+
+    // PWA Install Prompt Listener
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const installBtn = document.getElementById('pwa-install-btn');
+      if (installBtn) {
+        installBtn.style.display = 'inline-flex';
+        installBtn.addEventListener('click', () => {
+          installBtn.style.display = 'none';
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then((choiceResult) => {
+            if (choiceResult.outcome === 'accepted') {
+              showToast('App installed on your device!');
+            }
+            deferredPrompt = null;
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>
